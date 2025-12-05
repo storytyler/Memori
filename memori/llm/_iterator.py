@@ -15,11 +15,20 @@ from memori.memory._manager import Manager as MemoryManager
 
 
 class AsyncIterator(BaseIterator):
+    """A wrapper for asynchronous iterators from LLM clients."""
+
     def __aiter__(self):
+        """Returns the asynchronous iterator."""
         self.iterator = self.source_iterator.__aiter__()
         return self
 
     async def __anext__(self):
+        """
+        Returns the next item from the asynchronous iterator.
+
+        This method also records the response chunks and sends them to the
+        Memori API when the iteration is complete.
+        """
         try:
             if self.iterator is None:
                 raise RuntimeError("Iterator not initialized")
@@ -44,18 +53,29 @@ class AsyncIterator(BaseIterator):
             raise
 
     async def __aenter__(self):
+        """Enters an asynchronous context."""
         await self.source_iterator.__aenter__()
         return self
 
     async def __aexit__(self, exc_type, exc, tb):
+        """Exits an asynchronous context."""
         return await self.source_iterator.__aexit__(exc_type, exc, tb)
 
 
 class Iterator(BaseIterator):
+    """A wrapper for synchronous iterators from LLM clients."""
+
     def __iter__(self):
+        """Returns the iterator."""
         return self
 
     def __next__(self):
+        """
+        Returns the next item from the iterator.
+
+        This method also records the response chunks and sends them to the
+        Memori API when the iteration is complete.
+        """
         try:
             chunk = next(self.source_iterator)
 
@@ -79,8 +99,10 @@ class Iterator(BaseIterator):
             raise
 
     def __enter__(self):
+        """Enters a context."""
         self.source_iterator.__enter__()
         return self
 
     def __exit__(self, exc_type, exc, tb):
+        """Exits a context."""
         return self.source_iterator.__exit__(exc_type, exc, tb)

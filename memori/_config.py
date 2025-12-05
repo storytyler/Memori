@@ -13,7 +13,10 @@ from concurrent.futures import ThreadPoolExecutor
 
 
 class Cache:
+    """A class to store cached data."""
+
     def __init__(self):
+        """Initializes the Cache instance."""
         self.conversation_id = None
         self.entity_id = None
         self.process_id = None
@@ -21,12 +24,18 @@ class Cache:
 
 
 class Storage:
+    """A class to store storage configuration."""
+
     def __init__(self):
+        """Initializes the Storage instance."""
         self.cockroachdb = False
 
 
 class Config:
+    """The main configuration class for Memori."""
+
     def __init__(self):
+        """Initializes the Config instance."""
         self.api_key = None
         self.augmentation = None
         self.cache = Cache()
@@ -50,19 +59,37 @@ class Config:
         self.version = "3.0.3"
 
     def is_test_mode(self):
+        """
+        Checks if the application is running in test mode.
+
+        Returns:
+            bool: True if in test mode, False otherwise.
+        """
         return os.environ.get("MEMORI_TEST_MODE", None) is not None
 
     def reset_cache(self):
+        """
+        Resets the cache to its initial state.
+
+        Returns:
+            The Config instance for method chaining.
+        """
         self.cache = Cache()
         return self
 
 
 class Framework:
+    """A class to store framework configuration."""
+
     def __init__(self):
+        """Initializes the Framework instance."""
         self.provider = None
 
 
 class Llm:
+    """A class to store LLM configuration."""
+
     def __init__(self):
+        """Initializes the Llm instance."""
         self.provider = None
         self.version = None

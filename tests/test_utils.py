@@ -2,6 +2,7 @@ from memori._utils import bytes_to_json, generate_uniq, merge_chunk
 
 
 def test_merge_chunk():
+    """Test the merge_chunk function."""
     merged = merge_chunk({}, {"a": 1, "b": [1, 2], "c": {"x": "foo"}})
     merged = merge_chunk(merged, {"b": [3], "c": {"y": "bar"}, "d": 5})
     merged = merge_chunk(merged, {"a": 2, "c": {"x": "baz"}})
@@ -10,6 +11,7 @@ def test_merge_chunk():
 
 
 def test_bytes_to_json():
+    """Test the bytes_to_json function."""
     assert bytes_to_json(
         {
             b"name": b"Alice",
@@ -35,6 +37,7 @@ def test_bytes_to_json():
 
 
 def test_generate_uniq():
+    """Test the generate_uniq function."""
     assert generate_uniq(None) is None  # type: ignore[arg-type]
     assert generate_uniq([]) is None
 

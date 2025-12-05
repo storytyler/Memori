@@ -25,7 +25,22 @@ from memori.llm._utils import client_is_bedrock
 
 
 class Invoke(BaseInvoke):
+    """Handles synchronous invocation of LLM methods."""
+
     def invoke(self, **kwargs):
+        """
+        Invokes the wrapped method.
+
+        This method injects conversation messages and recalled facts into the
+        keyword arguments, calls the wrapped method, and handles the
+        response. It supports both streaming and non-streaming responses.
+
+        Args:
+            **kwargs: The keyword arguments to pass to the wrapped method.
+
+        Returns:
+            The response from the wrapped method.
+        """
         start = time.time()
 
         kwargs = self.inject_conversation_messages(
@@ -63,7 +78,22 @@ class Invoke(BaseInvoke):
 
 
 class InvokeAsync(BaseInvoke):
+    """Handles asynchronous invocation of LLM methods."""
+
     async def invoke(self, **kwargs):
+        """
+        Invokes the wrapped method asynchronously.
+
+        This method injects conversation messages and recalled facts into the
+        keyword arguments, calls the wrapped method, and handles the
+        response.
+
+        Args:
+            **kwargs: The keyword arguments to pass to the wrapped method.
+
+        Returns:
+            The response from the wrapped method.
+        """
         start = time.time()
 
         kwargs = self.inject_conversation_messages(
@@ -76,7 +106,22 @@ class InvokeAsync(BaseInvoke):
 
 
 class InvokeAsyncIterator(BaseInvoke):
+    """Handles asynchronous iteration over LLM responses."""
+
     async def invoke(self, **kwargs):
+        """
+        Invokes the wrapped method and returns an async iterator.
+
+        This method injects conversation messages and recalled facts into the
+        keyword arguments, calls the wrapped method, and returns an
+        asynchronous iterator over the response.
+
+        Args:
+            **kwargs: The keyword arguments to pass to the wrapped method.
+
+        Returns:
+            An asynchronous iterator over the response.
+        """
         start = time.time()
 
         kwargs = self.inject_conversation_messages(
@@ -98,7 +143,22 @@ class InvokeAsyncIterator(BaseInvoke):
 
 
 class InvokeAsyncStream(BaseInvoke):
+    """Handles asynchronous streaming of LLM responses."""
+
     async def invoke(self, **kwargs):
+        """
+        Invokes the wrapped method and returns an async stream.
+
+        This method injects conversation messages and recalled facts into the
+        keyword arguments, calls the wrapped method, and returns an
+        asynchronous stream over the response.
+
+        Args:
+            **kwargs: The keyword arguments to pass to the wrapped method.
+
+        Yields:
+            Chunks of the response from the wrapped method.
+        """
         start = time.time()
 
         kwargs = self.inject_conversation_messages(
@@ -116,7 +176,22 @@ class InvokeAsyncStream(BaseInvoke):
 
 
 class InvokeStream(BaseInvoke):
+    """Handles synchronous streaming of LLM responses."""
+
     async def invoke(self, **kwargs):
+        """
+        Invokes the wrapped method and returns a stream.
+
+        This method injects conversation messages and recalled facts into the
+        keyword arguments, calls the wrapped method, and returns a stream
+        over the response.
+
+        Args:
+            **kwargs: The keyword arguments to pass to the wrapped method.
+
+        Returns:
+            The response from the wrapped method.
+        """
         start = time.time()
 
         kwargs = self.inject_conversation_messages(

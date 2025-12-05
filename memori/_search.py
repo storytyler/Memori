@@ -99,17 +99,25 @@ def search_entity_facts(
     limit: int,
     embeddings_limit: int,
 ) -> list[dict]:
-    """Search entity facts by embedding similarity.
+    """
+    Search entity facts by embedding similarity.
+
+    This function retrieves embeddings for a given entity, finds the most
+    similar ones to a query embedding, and returns the corresponding facts
+    along with their similarity scores.
 
     Args:
-        entity_fact_driver: Driver instance with get_embeddings and get_facts_by_ids methods
-        entity_id: Entity ID to search within
-        query_embedding: Query embedding as list of floats
-        limit: Number of results to return
-        embeddings_limit: Number of embeddings to retrieve from database
+        entity_fact_driver: An instance of a driver class that provides
+            `get_embeddings` and `get_facts_by_ids` methods.
+        entity_id (int): The ID of the entity to search within.
+        query_embedding (list[float]): The query embedding as a list of floats.
+        limit (int): The maximum number of results to return.
+        embeddings_limit (int): The maximum number of embeddings to retrieve
+            from the database for the initial search.
 
     Returns:
-        List of dicts with keys: id, content, similarity
+        A list of dictionaries, where each dictionary represents a fact and
+        contains the following keys: 'id', 'content', and 'similarity'.
     """
     results = entity_fact_driver.get_embeddings(entity_id, embeddings_limit)
 
