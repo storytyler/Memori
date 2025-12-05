@@ -22,6 +22,20 @@ def connection_context(
 ) -> Generator[
     tuple[Any, BaseStorageAdapter, Any] | tuple[None, None, None], None, None
 ]:
+    """
+    A context manager for handling database connections.
+
+    This function creates a connection, adapter, and driver from a connection
+    factory, and handles committing, rolling back, and closing the connection.
+
+    Args:
+        conn_factory (Callable[[], Any] | None): A function that returns a new
+            database connection.
+
+    Yields:
+        A tuple containing the connection, adapter, and driver, or a tuple of
+        Nones if no connection factory is provided.
+    """
     if conn_factory is None:
         yield None, None, None
         return

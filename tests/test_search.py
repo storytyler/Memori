@@ -18,6 +18,7 @@ from memori._search import find_similar_embeddings, parse_embedding, search_enti
 
 
 def test_parse_embedding_from_bytes_postgresql():
+    """Test parsing a byte-formatted embedding from PostgreSQL."""
     embedding = [1.0, 2.0, 3.0]
     raw = struct.pack(f"<{len(embedding)}f", *embedding)
     result = parse_embedding(raw)
@@ -25,6 +26,7 @@ def test_parse_embedding_from_bytes_postgresql():
 
 
 def test_parse_embedding_from_memoryview_postgresql():
+    """Test parsing a memoryview-formatted embedding from PostgreSQL."""
     embedding = [1.0, 2.0, 3.0]
     raw = memoryview(struct.pack(f"<{len(embedding)}f", *embedding))
     result = parse_embedding(raw)
@@ -32,6 +34,7 @@ def test_parse_embedding_from_memoryview_postgresql():
 
 
 def test_parse_embedding_from_json_string_mysql():
+    """Test parsing a JSON string-formatted embedding from MySQL."""
     embedding = [1.0, 2.0, 3.0]
     raw = json.dumps(embedding)
     result = parse_embedding(raw)
@@ -39,18 +42,21 @@ def test_parse_embedding_from_json_string_mysql():
 
 
 def test_parse_embedding_from_list_mongodb():
+    """Test parsing a list-formatted embedding from MongoDB."""
     embedding = [1.0, 2.0, 3.0]
     result = parse_embedding(embedding)
     np.testing.assert_array_almost_equal(result, embedding, decimal=5)
 
 
 def test_parse_embedding_from_numpy_array():
+    """Test parsing a NumPy array-formatted embedding."""
     embedding = np.array([1.0, 2.0, 3.0], dtype=np.float32)
     result = parse_embedding(embedding)
     np.testing.assert_array_almost_equal(result, embedding, decimal=5)
 
 
 def test_parse_embedding_maintains_float32_dtype():
+    """Test that parsed embeddings have the float32 dtype."""
     embedding = [1.0, 2.0, 3.0]
     raw = json.dumps(embedding)
     result = parse_embedding(raw)
@@ -58,6 +64,7 @@ def test_parse_embedding_maintains_float32_dtype():
 
 
 def test_find_similar_embeddings_basic():
+    """Test basic functionality of find_similar_embeddings."""
     embeddings = [
         (1, [1.0, 0.0, 0.0]),
         (2, [0.0, 1.0, 0.0]),
@@ -72,6 +79,7 @@ def test_find_similar_embeddings_basic():
 
 
 def test_find_similar_embeddings_cosine_similarity():
+    """Test that find_similar_embeddings uses cosine similarity."""
     embeddings = [
         (1, [1.0, 0.0]),
         (2, [0.707, 0.707]),
@@ -88,11 +96,15 @@ def test_find_similar_embeddings_cosine_similarity():
 
 
 def test_find_similar_embeddings_empty_list():
+    """Test find_similar_embeddings with an empty list of embeddings."""
     result = find_similar_embeddings([], [1.0, 0.0], limit=5)
     assert result == []
 
 
 def test_find_similar_embeddings_limit_larger_than_embeddings():
+    """Test find_similar_embeddings with a limit larger than the number of
+    embeddings.
+    """
     embeddings = [(1, [1.0, 0.0]), (2, [0.0, 1.0])]
     query = [1.0, 0.0]
     result = find_similar_embeddings(embeddings, query, limit=10)
@@ -101,6 +113,9 @@ def test_find_similar_embeddings_limit_larger_than_embeddings():
 
 
 def test_find_similar_embeddings_limit_smaller_than_embeddings():
+    """Test find_similar_embeddings with a limit smaller than the number of
+    embeddings.
+    """
     embeddings = [
         (1, [1.0, 0.0]),
         (2, [0.0, 1.0]),
@@ -114,6 +129,7 @@ def test_find_similar_embeddings_limit_smaller_than_embeddings():
 
 
 def test_find_similar_embeddings_skips_malformed():
+    """Test that find_similar_embeddings skips malformed embeddings."""
     embeddings = [
         (1, [1.0, 0.0, 0.0]),
         (2, "not_valid_json"),
@@ -128,6 +144,7 @@ def test_find_similar_embeddings_skips_malformed():
 
 
 def test_find_similar_embeddings_all_malformed():
+    """Test find_similar_embeddings with all malformed embeddings."""
     embeddings = [
         (1, "invalid"),
         (2, "also_invalid"),
@@ -139,6 +156,7 @@ def test_find_similar_embeddings_all_malformed():
 
 
 def test_find_similar_embeddings_dimension_mismatch():
+    """Test find_similar_embeddings with a query of a different dimension."""
     embeddings = [
         (1, [1.0, 0.0]),
         (2, [0.0, 1.0]),
@@ -150,6 +168,7 @@ def test_find_similar_embeddings_dimension_mismatch():
 
 
 def test_find_similar_embeddings_mixed_formats():
+    """Test find_similar_embeddings with embeddings in mixed formats."""
     embeddings = [
         (1, json.dumps([1.0, 0.0, 0.0])),
         (2, struct.pack("<3f", 0.0, 1.0, 0.0)),
@@ -163,6 +182,7 @@ def test_find_similar_embeddings_mixed_formats():
 
 
 def test_find_similar_embeddings_returns_similarity_scores():
+    """Test that find_similar_embeddings returns similarity scores."""
     embeddings = [(1, [1.0, 0.0])]
     query = [1.0, 0.0]
     result = find_similar_embeddings(embeddings, query, limit=1)
@@ -173,6 +193,7 @@ def test_find_similar_embeddings_returns_similarity_scores():
 
 
 def test_find_similar_embeddings_high_dimensional():
+    """Test find_similar_embeddings with high-dimensional embeddings."""
     dim = 768
     embeddings = [
         (1, [1.0 if i == 0 else 0.0 for i in range(dim)]),
@@ -186,6 +207,7 @@ def test_find_similar_embeddings_high_dimensional():
 
 
 def test_search_entity_facts_success():
+    """Test that search_entity_facts returns the correct facts on success."""
     mock_driver = MagicMock()
     mock_driver.get_embeddings.return_value = [
         {"id": 1, "content_embedding": [1.0, 0.0, 0.0]},
@@ -217,6 +239,7 @@ def test_search_entity_facts_success():
 
 
 def test_search_entity_facts_no_embeddings():
+    """Test search_entity_facts with no embeddings."""
     mock_driver = MagicMock()
     mock_driver.get_embeddings.return_value = []
 
@@ -235,6 +258,7 @@ def test_search_entity_facts_no_embeddings():
 
 
 def test_search_entity_facts_no_similar_results():
+    """Test search_entity_facts with no similar results."""
     mock_driver = MagicMock()
     mock_driver.get_embeddings.return_value = [
         {"id": 1, "content_embedding": "invalid_json"},
@@ -254,6 +278,7 @@ def test_search_entity_facts_no_similar_results():
 
 
 def test_search_entity_facts_respects_limit():
+    """Test that search_entity_facts respects the limit parameter."""
     mock_driver = MagicMock()
     mock_driver.get_embeddings.return_value = [
         {"id": i, "content_embedding": [1.0 if j == i else 0.0 for j in range(5)]}
@@ -276,6 +301,7 @@ def test_search_entity_facts_respects_limit():
 
 
 def test_search_entity_facts_returns_required_keys():
+    """Test that search_entity_facts returns the required keys in the result."""
     mock_driver = MagicMock()
     mock_driver.get_embeddings.return_value = [
         {"id": 1, "content_embedding": [1.0, 0.0, 0.0]},
@@ -300,6 +326,7 @@ def test_search_entity_facts_returns_required_keys():
 
 
 def test_search_entity_facts_handles_missing_content():
+    """Test that search_entity_facts handles missing content."""
     mock_driver = MagicMock()
     mock_driver.get_embeddings.return_value = [
         {"id": 1, "content_embedding": [1.0, 0.0, 0.0]},
@@ -323,6 +350,7 @@ def test_search_entity_facts_handles_missing_content():
 
 
 def test_search_entity_facts_maintains_similarity_order():
+    """Test that search_entity_facts maintains similarity order."""
     mock_driver = MagicMock()
     mock_driver.get_embeddings.return_value = [
         {"id": 1, "content_embedding": [1.0, 0.0, 0.0]},
@@ -351,6 +379,7 @@ def test_search_entity_facts_maintains_similarity_order():
 
 
 def test_search_entity_facts_with_different_db_formats():
+    """Test search_entity_facts with different database formats."""
     mock_driver = MagicMock()
     mock_driver.get_embeddings.return_value = [
         {"id": 1, "content_embedding": json.dumps([1.0, 0.0, 0.0])},

@@ -22,6 +22,13 @@ from memori.storage.cockroachdb._cluster_manager import (
 
 
 def main():
+    """
+    The main entry point for the Memori command-line interface (CLI).
+
+    This function parses command-line arguments and executes the corresponding
+    CLI commands. It displays a help menu if no command is provided or if the
+    command is invalid.
+    """
     cli = Cli(Config())
     cli.banner()
 

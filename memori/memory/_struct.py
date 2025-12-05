@@ -10,10 +10,22 @@ r"""
 
 
 class Conversation:
+    """Represents a conversation with a summary."""
+
     def __init__(self):
+        """Initializes the Conversation."""
         self.summary: str | None = None
 
     def configure_from_advanced_augmentation(self, json_: dict) -> "Conversation":
+        """
+        Configures the conversation from an advanced augmentation response.
+
+        Args:
+            json_ (dict): The advanced augmentation response.
+
+        Returns:
+            The configured Conversation instance.
+        """
         conversation = json_.get("conversation", None)
         if conversation is None:
             return self
@@ -24,12 +36,24 @@ class Conversation:
 
 
 class Entity:
+    """Represents an entity with facts, embeddings, and semantic triples."""
+
     def __init__(self):
+        """Initializes the Entity."""
         self.facts: list[str] = []
         self.fact_embeddings: list[list[float]] = []
         self.semantic_triples: list[SemanticTriple] = []
 
     def configure_from_advanced_augmentation(self, json_: dict) -> "Entity":
+        """
+        Configures the entity from an advanced augmentation response.
+
+        Args:
+            json_ (dict): The advanced augmentation response.
+
+        Returns:
+            The configured Entity instance.
+        """
         entity = json_.get("entity", None)
         if entity is None:
             return self
@@ -84,12 +108,24 @@ class Entity:
 
 
 class Memories:
+    """Represents a collection of memories for a conversation, entity, and process."""
+
     def __init__(self):
+        """Initializes the Memories."""
         self.conversation: Conversation = Conversation()
         self.entity: Entity = Entity()
         self.process: Process = Process()
 
     def configure_from_advanced_augmentation(self, json_: dict) -> "Memories":
+        """
+        Configures the memories from an advanced augmentation response.
+
+        Args:
+            json_ (dict): The advanced augmentation response.
+
+        Returns:
+            The configured Memories instance.
+        """
         self.conversation = Conversation().configure_from_advanced_augmentation(json_)
         self.entity = Entity().configure_from_advanced_augmentation(json_)
         self.process = Process().configure_from_advanced_augmentation(json_)
@@ -97,10 +133,22 @@ class Memories:
 
 
 class Process:
+    """Represents a process with a list of attributes."""
+
     def __init__(self):
+        """Initializes the Process."""
         self.attributes: list[str] = []
 
     def configure_from_advanced_augmentation(self, json_: dict) -> "Process":
+        """
+        Configures the process from an advanced augmentation response.
+
+        Args:
+            json_ (dict): The advanced augmentation response.
+
+        Returns:
+            The configured Process instance.
+        """
         process = json_.get("process", None)
         if process is None:
             return self
@@ -111,7 +159,10 @@ class Process:
 
 
 class SemanticTriple:
+    """Represents a semantic triple with a subject, predicate, and object."""
+
     def __init__(self):
+        """Initializes the SemanticTriple."""
         self.subject_name: str | None = None
         self.subject_type: str | None = None
         self.predicate: str | None = None

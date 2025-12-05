@@ -17,10 +17,24 @@ from memori._network import Api
 
 
 class Manager:
+    """A class to manage the user sign-up process."""
+
     def __init__(self, config: Config):
+        """
+        Initializes the Manager instance.
+
+        Args:
+            config (Config): The configuration object.
+        """
         self.config = config
 
     def execute(self):
+        """
+        Executes the sign-up process.
+
+        This method sends a POST request to the API to create a new user
+        account with the provided email address.
+        """
         try:
             response = Api(self.config).post("sdk/account", {"email": sys.argv[2]})
             print(response.get("content", "You're all set! We sent you an email."))
@@ -33,4 +47,5 @@ class Manager:
         print("")
 
     def usage(self):
+        """Prints the usage instructions for the sign-up command."""
         print("python -m memori sign-up <email_address>")

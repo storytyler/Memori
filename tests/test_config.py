@@ -4,6 +4,7 @@ from memori._config import Config
 
 
 def test_is_test_mode():
+    """Test the is_test_mode method."""
     config = Config()
     assert config.is_test_mode() is False
 
@@ -15,6 +16,7 @@ def test_is_test_mode():
 
 
 def test_reset_cache():
+    """Test the reset_cache method."""
     config = Config()
     config.cache.conversation_id = 123
     config.cache.entity_id = 456
@@ -30,11 +32,13 @@ def test_reset_cache():
 
 
 def test_augmentation_default():
+    """Test the default value of the augmentation attribute."""
     config = Config()
     assert config.augmentation is None
 
 
 def test_storage_initialization():
+    """Test the initialization of the storage_config attribute."""
     config = Config()
     assert config.storage_config is not None
     assert hasattr(config.storage_config, "cockroachdb")

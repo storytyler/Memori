@@ -4,6 +4,7 @@ from memori import Memori
 
 
 def test_attribution_exceptions(mocker):
+    """Test that attribution raises exceptions for long IDs."""
     mock_conn = mocker.Mock(spec=["cursor", "commit", "rollback"])
     mock_conn.__module__ = "psycopg"
     type(mock_conn).__module__ = "psycopg"
@@ -22,6 +23,7 @@ def test_attribution_exceptions(mocker):
 
 
 def test_new_session(mocker):
+    """Test that new_session creates a new session ID."""
     mock_conn = mocker.Mock(spec=["cursor", "commit", "rollback"])
     mock_conn.__module__ = "psycopg"
     type(mock_conn).__module__ = "psycopg"
@@ -40,6 +42,7 @@ def test_new_session(mocker):
 
 
 def test_set_session(mocker):
+    """Test that set_session sets the session ID."""
     mock_conn = mocker.Mock(spec=["cursor", "commit", "rollback"])
     mock_conn.__module__ = "psycopg"
     type(mock_conn).__module__ = "psycopg"
@@ -53,6 +56,7 @@ def test_set_session(mocker):
 
 
 def test_set_session_resets_cache(mocker):
+    """Test that new_session resets the cache."""
     mock_conn = mocker.Mock(spec=["cursor", "commit", "rollback"])
     mock_conn.__module__ = "psycopg"
     type(mock_conn).__module__ = "psycopg"

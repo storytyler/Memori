@@ -15,10 +15,27 @@ from memori._config import Config
 
 
 class Manager:
+    """A class to manage the setup process."""
+
     def __init__(self, config: Config):
+        """
+        Initializes the Manager instance.
+
+        Args:
+            config (Config): The configuration object.
+        """
         self.config = config
 
     def execute(self):
+        """
+        Executes the setup process.
+
+        This method installs the `all-mpnet-base-v2` sentence transformer model,
+        which is used for generating embeddings.
+
+        Returns:
+            The Manager instance for method chaining.
+        """
         cli = Cli(self.config)
 
         cli.notice("Installing model all-mpnet-base-v2")

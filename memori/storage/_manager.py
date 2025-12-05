@@ -15,7 +15,15 @@ from memori.storage._registry import Registry
 
 
 class Manager:
+    """A class for managing storage connections and building the database schema."""
+
     def __init__(self, config: Config) -> None:
+        """
+        Initializes the Manager.
+
+        Args:
+            config (Config): The configuration object.
+        """
         self.adapter = None
         self.config = config
         self.conn_factory = None
@@ -23,9 +31,16 @@ class Manager:
 
     @property
     def conn(self):
+        """A context manager for handling database connections."""
         return connection_context(self.conn_factory)
 
     def build(self) -> "Manager":
+        """
+        Builds or migrates the database schema.
+
+        Returns:
+            The Manager instance for method chaining.
+        """
         if self.conn_factory is None:
             return self
 
@@ -34,6 +49,15 @@ class Manager:
         return self
 
     def start(self, conn) -> "Manager":
+        """
+        Starts the storage manager with a given connection.
+
+        Args:
+            conn: A database connection or connection factory.
+
+        Returns:
+            The Manager instance for method chaining.
+        """
         if conn is None:
             return self
 

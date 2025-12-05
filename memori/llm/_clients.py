@@ -37,7 +37,19 @@ from memori.llm._registry import Registry
 
 @Registry.register_client(lambda client: hasattr(client, "messages"))
 class Anthropic(BaseClient):
+    """Client for Anthropic models."""
+
     def register(self, client, _provider=None):
+        """
+        Registers and wraps an Anthropic client.
+
+        Args:
+            client: The Anthropic client instance.
+            _provider (str, optional): The framework provider. Defaults to None.
+
+        Returns:
+            The wrapped client.
+        """
         if not hasattr(client, "messages"):
             raise RuntimeError("client provided is not instance of Anthropic")
 
@@ -77,7 +89,19 @@ class Anthropic(BaseClient):
 
 @Registry.register_client(lambda client: hasattr(client, "models"))
 class Google(BaseClient):
+    """Client for Google models."""
+
     def register(self, client, _provider=None):
+        """
+        Registers and wraps a Google client.
+
+        Args:
+            client: The Google client instance.
+            _provider (str, optional): The framework provider. Defaults to None.
+
+        Returns:
+            The wrapped client.
+        """
         if not hasattr(client, "models"):
             raise RuntimeError("client provided is not instance of genai.Client")
 
@@ -146,9 +170,23 @@ class Google(BaseClient):
 
 
 class LangChain(BaseClient):
+    """Client for LangChain models."""
+
     def register(
         self, chatbedrock=None, chatgooglegenai=None, chatopenai=None, chatvertexai=None
     ):
+        """
+        Registers and wraps LangChain clients.
+
+        Args:
+            chatbedrock: The ChatBedrock client instance.
+            chatgooglegenai: The ChatGoogleGenerativeAI client instance.
+            chatopenai: The ChatOpenAI client instance.
+            chatvertexai: The ChatVertexAI client instance.
+
+        Returns:
+            The wrapped client.
+        """
         if (
             chatbedrock is None
             and chatgooglegenai is None
@@ -388,7 +426,20 @@ class LangChain(BaseClient):
     lambda client: hasattr(client, "chat") and hasattr(client, "_version")
 )
 class OpenAi(BaseClient):
+    """Client for OpenAI models."""
+
     def register(self, client, _provider=None, stream=False):
+        """
+        Registers and wraps an OpenAI client.
+
+        Args:
+            client: The OpenAI client instance.
+            _provider (str, optional): The framework provider. Defaults to None.
+            stream (bool, optional): Whether to use streaming. Defaults to False.
+
+        Returns:
+            The wrapped client.
+        """
         if not hasattr(client, "chat"):
             raise RuntimeError("client provided is not instance of OpenAI")
 
@@ -470,7 +521,18 @@ class OpenAi(BaseClient):
     and not hasattr(client, "_version")
 )
 class PydanticAi(BaseClient):
+    """Client for PydanticAI models."""
+
     def register(self, client):
+        """
+        Registers and wraps a PydanticAI client.
+
+        Args:
+            client: The PydanticAI client instance.
+
+        Returns:
+            The wrapped client.
+        """
         if not hasattr(client, "chat"):
             raise RuntimeError("client provided was not instantiated using PydanticAi")
 
@@ -508,6 +570,17 @@ class XAi(BaseClient):
     """
 
     def register(self, client, _provider=None, stream=False):
+        """
+        Registers and wraps an xAI client.
+
+        Args:
+            client: The xAI client instance.
+            _provider (str, optional): The framework provider. Defaults to None.
+            stream (bool, optional): Whether to use streaming. Defaults to False.
+
+        Returns:
+            The wrapped client.
+        """
         from memori.llm._constants import XAI_LLM_PROVIDER
         from memori.llm._xai_wrappers import XAiWrappers
 
@@ -614,7 +687,21 @@ class XAi(BaseClient):
 
 
 class Agno(BaseClient):
+    """Client for Agno models."""
+
     def register(self, openai_chat=None, claude=None, gemini=None, xai=None):
+        """
+        Registers and wraps Agno models.
+
+        Args:
+            openai_chat: The Agno OpenAI chat model.
+            claude: The Agno Claude model.
+            gemini: The Agno Gemini model.
+            xai: The Agno xAI model.
+
+        Returns:
+            The wrapped client.
+        """
         if openai_chat is None and claude is None and gemini is None and xai is None:
             raise RuntimeError("Agno::register called without model")
 

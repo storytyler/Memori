@@ -14,13 +14,30 @@ from memori.storage._registry import Registry
 
 
 class Builder:
+    """A class for building and migrating the database schema."""
+
     def __init__(self, config: Config):
+        """
+        Initializes the Builder.
+
+        Args:
+            config (Config): The configuration object.
+        """
         self.cli = Cli(config)
         self.config = config
         self.display_banner = True
         self.registry = Registry()
 
     def create_data_structures(self):
+        """
+        Creates or migrates the data structures in the database.
+
+        This method checks the current schema version and applies any pending
+        migrations.
+
+        Returns:
+            The Builder instance for method chaining.
+        """
         if self.display_banner:
             self.cli.banner()
 
@@ -91,10 +108,25 @@ class Builder:
         return self
 
     def disable_banner(self):
+        """
+        Disables the banner that is displayed when the builder is executed.
+
+        Returns:
+            The Builder instance for method chaining.
+        """
         self.display_banner = False
         return self
 
     def execute(self):
+        """
+        Executes the builder.
+
+        This method checks if the database dialect is supported and then calls
+        `create_data_structures` to create or migrate the data structures.
+
+        Returns:
+            The Builder instance for method chaining.
+        """
         if self.config.storage is None or self.config.storage.adapter is None:
             return self
 
@@ -112,9 +144,20 @@ class Builder:
         return self
 
     def _get_supported_dialects(self):
+        """Returns a list of supported dialects."""
         return list(self.registry._drivers.keys())
 
     def _get_dialect_family(self, dialect):
+        """
+        Returns the migrations for the given dialect.
+
+        Args:
+            dialect (str): The database dialect.
+
+        Returns:
+            A dictionary of migrations, or None if the dialect is not
+            supported.
+        """
         if dialect in self.registry._drivers:
             driver_class = self.registry._drivers[dialect]
             return getattr(driver_class, "migrations", None)
@@ -122,6 +165,15 @@ class Builder:
         return None
 
     def _requires_rollback(self, dialect):
+        """
+        Checks if the dialect requires a rollback on error.
+
+        Args:
+            dialect (str): The database dialect.
+
+        Returns:
+            True if the dialect requires a rollback on error, False otherwise.
+        """
         if dialect in self.registry._drivers:
             driver_class = self.registry._drivers[dialect]
             return getattr(driver_class, "requires_rollback_on_error", False)

@@ -14,10 +14,24 @@ from memori._network import Api
 
 
 class Manager:
+    """A class to manage API quota requests."""
+
     def __init__(self, config: Config):
+        """
+        Initializes the Manager instance.
+
+        Args:
+            config (Config): The configuration object.
+        """
         self.config = config
 
     def execute(self):
+        """
+        Executes the quota check.
+
+        This method fetches the API quota from the server and displays it to
+        the user.
+        """
         cli = Cli(self.config)
 
         response = Api(self.config).get("sdk/quota")

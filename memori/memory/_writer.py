@@ -21,10 +21,29 @@ RETRY_BACKOFF_BASE = 0.1
 
 
 class Writer:
+    """A class for writing memory data to the database."""
+
     def __init__(self, config: Config):
+        """
+        Initializes the Writer.
+
+        Args:
+            config (Config): The configuration object.
+        """
         self.config = config
 
     def execute(self, payload: dict, max_retries: int = MAX_RETRIES) -> "Writer":
+        """
+        Executes the memory writing process with retries for transactional errors.
+
+        Args:
+            payload (dict): The payload to write to memory.
+            max_retries (int, optional): The maximum number of retries for
+                transactional errors. Defaults to MAX_RETRIES.
+
+        Returns:
+            The Writer instance for method chaining.
+        """
         if self.config.storage is None or self.config.storage.driver is None:
             return self
 

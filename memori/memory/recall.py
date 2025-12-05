@@ -21,12 +21,35 @@ RETRY_BACKOFF_BASE = 0.05
 
 
 class Recall:
+    """A class for recalling facts from memory."""
+
     def __init__(self, config: Config) -> None:
+        """
+        Initializes the Recall.
+
+        Args:
+            config (Config): The configuration object.
+        """
         self.config = config
 
     def search_facts(
         self, query: str, limit: int | None = None, entity_id: int | None = None
     ) -> list[dict]:
+        """
+        Searches for facts in memory that are relevant to the given query.
+
+        Args:
+            query (str): The search query.
+            limit (int, optional): The maximum number of facts to return.
+                Defaults to None, in which case the value from the config is
+                used.
+            entity_id (int, optional): The ID of the entity to search for
+                facts within. Defaults to None, in which case the entity ID
+                from the config is used.
+
+        Returns:
+            A list of facts that are relevant to the query.
+        """
         if self.config.storage is None or self.config.storage.driver is None:
             return []
 

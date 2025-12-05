@@ -55,6 +55,21 @@ def format_embedding_for_db(embedding: list[float], dialect: str) -> Any:
 def embed_texts(
     texts: str | list[str], model: str = "all-mpnet-base-v2"
 ) -> list[list[float]]:
+    """
+    Generates embeddings for a given text or list of texts.
+
+    This function uses a sentence transformer model to generate embeddings for
+    the given text(s). It handles both single strings and lists of strings as
+    input.
+
+    Args:
+        texts (str | list[str]): The text or list of texts to embed.
+        model (str, optional): The name of the sentence transformer model to
+            use. Defaults to "all-mpnet-base-v2".
+
+    Returns:
+        A list of embeddings, where each embedding is a list of floats.
+    """
     inputs = [texts] if isinstance(texts, str) else [t for t in texts if t]
     if not inputs:
         return []
@@ -79,5 +94,19 @@ def embed_texts(
 async def embed_texts_async(
     texts: str | list[str], model: str = "all-mpnet-base-v2"
 ) -> list[list[float]]:
+    """
+    Asynchronously generates embeddings for a given text or list of texts.
+
+    This function is an asynchronous wrapper around `embed_texts`, running it
+    in a separate thread to avoid blocking the event loop.
+
+    Args:
+        texts (str | list[str]): The text or list of texts to embed.
+        model (str, optional): The name of the sentence transformer model to
+            use. Defaults to "all-mpnet-base-v2".
+
+    Returns:
+        A list of embeddings, where each embedding is a list of floats.
+    """
     loop = asyncio.get_event_loop()
     return await loop.run_in_executor(None, embed_texts, texts, model)

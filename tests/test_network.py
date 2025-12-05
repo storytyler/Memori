@@ -23,13 +23,17 @@ def config():
 
 
 class TestApiRetryRecoverable:
+    """Tests for the _ApiRetryRecoverable class."""
+
     def test_is_retry_returns_true_for_5xx_errors(self):
+        """Test that is_retry returns True for 5xx errors."""
         retry = _ApiRetryRecoverable()
         assert retry.is_retry("GET", 500) is True
         assert retry.is_retry("GET", 503) is True
         assert retry.is_retry("GET", 599) is True
 
     def test_is_retry_returns_false_for_non_5xx_errors(self):
+        """Test that is_retry returns False for non-5xx errors."""
         retry = _ApiRetryRecoverable()
         assert retry.is_retry("GET", 200) is False
         assert retry.is_retry("GET", 404) is False
@@ -37,7 +41,10 @@ class TestApiRetryRecoverable:
 
 
 class TestApiInitialization:
+    """Tests for the Api class initialization."""
+
     def test_init_uses_default_api_key_and_base_url(self):
+        """Test that the Api class uses the default API key and base URL."""
         if "MEMORI_API_URL_BASE" in os.environ:
             del os.environ["MEMORI_API_URL_BASE"]
 
@@ -46,6 +53,7 @@ class TestApiInitialization:
         assert api._Api__base == "https://api.memorilabs.ai"  # type: ignore[attr-defined]
 
     def test_init_uses_custom_base_url(self):
+        """Test that the Api class uses a custom base URL."""
         os.environ["MEMORI_API_URL_BASE"] = "https://custom.api.com"
         api = Api(Config())
         assert api._Api__x_api_key == "c18b1022-7fe2-42af-ab01-b1f9139184f0"  # type: ignore[attr-defined]
@@ -53,15 +61,24 @@ class TestApiInitialization:
 
 
 class TestApiUrl:
+    """Tests for the url method of the Api class."""
+
     def test_url_construction(self, api):
+        """Test that the url method constructs the URL correctly."""
         assert api.url("test/route") == "https://test.api.com/v1/test/route"
 
     def test_url_with_empty_route(self, api):
+        """Test that the url method handles an empty route correctly."""
         assert api.url("") == "https://test.api.com/v1/"
 
 
 class TestApiHeaders:
+    """Tests for the headers method of the Api class."""
+
     def test_headers_without_api_key(self, api):
+        """Test that the headers method does not include the Authorization header
+        when no API key is provided.
+        """
         if "MEMORI_API_KEY" in os.environ:
             del os.environ["MEMORI_API_KEY"]
 
@@ -70,6 +87,9 @@ class TestApiHeaders:
         assert "Authorization" not in headers
 
     def test_headers_with_api_key(self, api):
+        """Test that the headers method includes the Authorization header when an
+        API key is provided.
+        """
         os.environ["MEMORI_API_KEY"] = "test-api-key-123"
         headers = api.headers()
         assert headers["Authorization"] == "Bearer test-api-key-123"
@@ -77,7 +97,10 @@ class TestApiHeaders:
 
 
 class TestApiPost:
+    """Tests for the post method of the Api class."""
+
     def test_post_success(self, api, mocker):
+        """Test that the post method returns the JSON response on success."""
         mock_response = MagicMock()
         mock_response.json.return_value = {"result": "success"}
         mock_response.raise_for_status = MagicMock()
@@ -93,6 +116,7 @@ class TestApiPost:
         mock_response.raise_for_status.assert_called_once()
 
     def test_post_raises_http_error(self, api, mocker):
+        """Test that the post method raises an HTTPError on failure."""
         mock_response = MagicMock()
         mock_response.raise_for_status.side_effect = requests.HTTPError("404")
 
@@ -105,8 +129,11 @@ class TestApiPost:
 
 
 class TestApiPostAsync:
+    """Tests for the post_async method of the Api class."""
+
     @pytest.mark.asyncio
     async def test_post_async_success(self, api, mocker):
+        """Test that the post_async method returns the JSON response on success."""
         mock_response = {"result": "async success"}
         mock_request_async = AsyncMock(return_value=mock_response)
         mocker.patch.object(api, "_Api__request_async", mock_request_async)
@@ -116,6 +143,7 @@ class TestApiPostAsync:
 
     @pytest.mark.asyncio
     async def test_post_async_with_retry_on_5xx_error(self, api, mocker):
+        """Test that the post_async method retries on 5xx errors."""
         error = aiohttp.ClientResponseError(
             request_info=MagicMock(), history=(), status=503
         )
@@ -151,6 +179,7 @@ class TestApiPostAsync:
 
     @pytest.mark.asyncio
     async def test_post_async_raises_on_4xx_error(self, api):
+        """Test that the post_async method raises an exception on 4xx errors."""
         error = aiohttp.ClientResponseError(
             request_info=MagicMock(), history=(), status=404
         )
@@ -173,6 +202,7 @@ class TestApiPostAsync:
 
     @pytest.mark.asyncio
     async def test_post_async_raises_after_max_retries(self, api):
+        """Test that the post_async method raises an exception after max retries."""
         error = aiohttp.ClientResponseError(
             request_info=MagicMock(), history=(), status=503
         )
@@ -196,8 +226,13 @@ class TestApiPostAsync:
 
 
 class TestApiAugmentation:
+    """Tests for the augmentation_async method of the Api class."""
+
     @pytest.mark.asyncio
     async def test_augmentation_async_success(self, api, mocker):
+        """Test that the augmentation_async method returns the JSON response on
+        success.
+        """
         mock_response_data = {
             "conversation": {"summary": "Test summary"},
             "entity": {"facts": ["fact1", "fact2"]},
@@ -234,6 +269,9 @@ class TestApiAugmentation:
 
     @pytest.mark.asyncio
     async def test_augmentation_async_includes_storage_in_payload(self, api, mocker):
+        """Test that the augmentation_async method includes storage information
+        in the payload.
+        """
         mock_response_data = {
             "conversation": {"summary": "Test summary"},
             "entity": {"facts": []},
@@ -278,6 +316,9 @@ class TestApiAugmentation:
 
     @pytest.mark.asyncio
     async def test_augmentation_async_mysql_dialect(self, api, mocker):
+        """Test that the augmentation_async method includes the correct dialect
+        information in the payload.
+        """
         mock_response_data = {
             "conversation": {"summary": "Test summary"},
             "entity": {"facts": []},
@@ -319,6 +360,8 @@ class TestApiAugmentation:
 
 
 class TestApiPostAsyncGenericException:
+    """Tests for handling generic exceptions in the post_async method."""
+
     @pytest.mark.asyncio
     async def test_post_async_retries_on_generic_exception(self, api):
         """Test that generic exceptions (not ClientResponseError) also trigger retry logic."""
@@ -371,6 +414,8 @@ class TestApiPostAsyncGenericException:
 
 
 class TestApiSession:
+    """Tests for the __session method of the Api class."""
+
     def test_session_creates_session_with_retry_adapter(self, api):
         """Test that __session creates a properly configured requests Session."""
         session = api._Api__session()
@@ -388,8 +433,13 @@ class TestApiSession:
 
 
 class TestApiQuotaEnforcement:
+    """Tests for quota enforcement in the Api class."""
+
     @pytest.mark.asyncio
     async def test_augmentation_async_raises_quota_exceeded_with_api_message(self, api):
+        """Test that augmentation_async raises QuotaExceededError with a message
+        from the API.
+        """
         if "MEMORI_API_KEY" in os.environ:
             del os.environ["MEMORI_API_KEY"]
 
@@ -418,6 +468,9 @@ class TestApiQuotaEnforcement:
     async def test_augmentation_async_raises_quota_exceeded_with_default_message(
         self, api
     ):
+        """Test that augmentation_async raises QuotaExceededError with a default
+        message.
+        """
         if "MEMORI_API_KEY" in os.environ:
             del os.environ["MEMORI_API_KEY"]
 
@@ -446,6 +499,9 @@ class TestApiQuotaEnforcement:
 
     @pytest.mark.asyncio
     async def test_augmentation_async_raises_quota_exceeded_when_json_fails(self, api):
+        """Test that augmentation_async raises QuotaExceededError when JSON
+        parsing fails.
+        """
         if "MEMORI_API_KEY" in os.environ:
             del os.environ["MEMORI_API_KEY"]
 
@@ -476,6 +532,9 @@ class TestApiQuotaEnforcement:
     async def test_augmentation_async_returns_empty_dict_for_authenticated_429(
         self, api
     ):
+        """Test that augmentation_async returns an empty dict for authenticated
+        429 responses.
+        """
         os.environ["MEMORI_API_KEY"] = "test-key"
 
         mock_response = MagicMock()
@@ -497,6 +556,7 @@ class TestApiQuotaEnforcement:
 
     @pytest.mark.asyncio
     async def test_augmentation_async_raises_other_errors_for_anonymous(self, api):
+        """Test that augmentation_async raises other errors for anonymous users."""
         if "MEMORI_API_KEY" in os.environ:
             del os.environ["MEMORI_API_KEY"]
 
@@ -523,10 +583,12 @@ class TestApiQuotaEnforcement:
             assert exc_info.value.status == 500
 
     def test_is_anonymous_returns_true_without_api_key(self, api):
+        """Test that _is_anonymous returns True when no API key is provided."""
         if "MEMORI_API_KEY" in os.environ:
             del os.environ["MEMORI_API_KEY"]
         assert api._is_anonymous() is True
 
     def test_is_anonymous_returns_false_with_api_key(self, api):
+        """Test that _is_anonymous returns False when an API key is provided."""
         os.environ["MEMORI_API_KEY"] = "test-key"
         assert api._is_anonymous() is False

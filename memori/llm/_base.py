@@ -30,19 +30,45 @@ from memori.llm._utils import (
 
 
 class BaseClient:
+    """Base class for LLM clients."""
+
     def __init__(self, config: Config):
+        """
+        Initializes the BaseClient.
+
+        Args:
+            config (Config): The configuration object.
+        """
         self.config = config
         self.stream = False
 
 
 class BaseInvoke:
+    """Base class for invoking LLM methods."""
+
     def __init__(self, config: Config, method):
+        """
+        Initializes the BaseInvoke.
+
+        Args:
+            config (Config): The configuration object.
+            method (callable): The method to be invoked.
+        """
         self.config = config
         self._method = method
         self._uses_protobuf = False
         self._injected_message_count = 0
 
     def configure_for_streaming_usage(self, kwargs: dict) -> dict:
+        """
+        Configures keyword arguments for streaming usage.
+
+        Args:
+            kwargs (dict): The keyword arguments to configure.
+
+        Returns:
+            The configured keyword arguments.
+        """
         if (
             llm_is_openai(self.config.framework.provider, self.config.llm.provider)
             or llm_is_xai(self.config.framework.provider, self.config.llm.provider)
@@ -69,9 +95,19 @@ class BaseInvoke:
             return obj
 
     def dict_to_json(self, dict_: dict) -> dict:
+        """
+        Converts a dictionary to a JSON-serializable format.
+
+        Args:
+            dict_ (dict): The dictionary to convert.
+
+        Returns:
+            The converted dictionary.
+        """
         return self._convert_to_json(dict_)
 
     def _format_kwargs(self, kwargs):
+        """Formats keyword arguments before sending to the API."""
         if self._uses_protobuf:
             if "request" in kwargs:
                 formatted_kwargs = json.loads(
@@ -113,6 +149,7 @@ class BaseInvoke:
         query,
         response,
     ):
+        """Formats the payload for the Memori API."""
         response_json = self.response_to_json(response)
 
         payload = {
@@ -144,6 +181,7 @@ class BaseInvoke:
         return payload
 
     def _format_response(self, raw_response):
+        """Formats the raw response from the LLM."""
         formatted_response = copy.deepcopy(raw_response)
         if self._uses_protobuf:
             if not isinstance(formatted_response, list):
@@ -160,6 +198,15 @@ class BaseInvoke:
         return formatted_response
 
     def get_response_content(self, raw_response):
+        """
+        Gets the content of the response.
+
+        Args:
+            raw_response: The raw response from the LLM.
+
+        Returns:
+            The content of the response.
+        """
         if (
             raw_response.__class__.__name__ == "LegacyAPIResponse"
             and raw_response.__class__.__module__ == "openai._legacy_response"
@@ -190,6 +237,15 @@ class BaseInvoke:
         return ""
 
     def inject_recalled_facts(self, kwargs: dict) -> dict:
+        """
+        Injects recalled facts into the keyword arguments.
+
+        Args:
+            kwargs (dict): The keyword arguments.
+
+        Returns:
+            The keyword arguments with recalled facts injected.
+        """
         if self.config.storage is None or self.config.storage.driver is None:
             return kwargs
 
@@ -248,6 +304,15 @@ class BaseInvoke:
         return kwargs
 
     def inject_conversation_messages(self, kwargs: dict) -> dict:
+        """
+        Injects conversation messages into the keyword arguments.
+
+        Args:
+            kwargs (dict): The keyword arguments.
+
+        Returns:
+            The keyword arguments with conversation messages injected.
+        """
         if self.config.cache.conversation_id is None:
             return kwargs
 
@@ -331,22 +396,66 @@ class BaseInvoke:
         return kwargs
 
     def list_to_json(self, list_: list) -> list:
+        """
+        Converts a list to a JSON-serializable format.
+
+        Args:
+            list_ (list): The list to convert.
+
+        Returns:
+            The converted list.
+        """
         return self._convert_to_json(list_)
 
     def response_to_json(self, response) -> dict | list:
+        """
+        Converts a response to a JSON-serializable format.
+
+        Args:
+            response: The response to convert.
+
+        Returns:
+            The converted response.
+        """
         return self._convert_to_json(response)
 
     def set_client(self, framework_provider, llm_provider, llm_version):
+        """
+        Sets the client information.
+
+        Args:
+            framework_provider (str): The framework provider.
+            llm_provider (str): The LLM provider.
+            llm_version (str): The LLM version.
+
+        Returns:
+            The BaseInvoke instance for method chaining.
+        """
         self.config.framework.provider = framework_provider
         self.config.llm.provider = llm_provider
         self.config.llm.version = llm_version
         return self
 
     def uses_protobuf(self):
+        """
+        Marks the client as using protobuf.
+
+        Returns:
+            The BaseInvoke instance for method chaining.
+        """
         self._uses_protobuf = True
         return self
 
     def _extract_system_prompt(self, messages: list | None) -> str | None:
+        """
+        Extracts the system prompt from a list of messages.
+
+        Args:
+            messages (list | None): The list of messages.
+
+        Returns:
+            The system prompt, or None if not found.
+        """
         if not messages or not isinstance(messages, list):
             return None
 
@@ -366,6 +475,15 @@ class BaseInvoke:
         return content
 
     def _strip_memori_context_from_messages(self, messages: list) -> list:
+        """
+        Strips the memori context from a list of messages.
+
+        Args:
+            messages (list): The list of messages.
+
+        Returns:
+            The cleaned list of messages.
+        """
         if not messages:
             return messages
 
@@ -392,6 +510,14 @@ class BaseInvoke:
         return cleaned_messages
 
     def handle_post_response(self, kwargs, start_time, raw_response):
+        """
+        Handles the post-response logic.
+
+        Args:
+            kwargs (dict): The keyword arguments.
+            start_time (float): The start time of the request.
+            raw_response: The raw response from the LLM.
+        """
         from memori.memory._manager import Manager as MemoryManager
 
         payload = self._format_payload(
@@ -457,22 +583,59 @@ class BaseInvoke:
 
 
 class BaseIterator:
+    """Base class for LLM iterators."""
+
     def __init__(self, config: Config, source_iterator):
+        """
+        Initializes the BaseIterator.
+
+        Args:
+            config (Config): The configuration object.
+            source_iterator: The source iterator.
+        """
         self.config = config
         self.source_iterator = source_iterator
         self.iterator = None
         self.raw_response: dict | list | None = None
 
     def configure_invoke(self, invoke: BaseInvoke):
+        """
+        Configures the invoke instance.
+
+        Args:
+            invoke (BaseInvoke): The invoke instance.
+
+        Returns:
+            The BaseIterator instance for method chaining.
+        """
         self.invoke = invoke
         return self
 
     def configure_request(self, kwargs, time_start):
+        """
+        Configures the request.
+
+        Args:
+            kwargs (dict): The keyword arguments.
+            time_start (float): The start time of the request.
+
+        Returns:
+            The BaseIterator instance for method chaining.
+        """
         self._kwargs = kwargs
         self._time_start = time_start
         return self
 
     def process_chunk(self, chunk):
+        """
+        Processes a chunk of the response.
+
+        Args:
+            chunk: The chunk to process.
+
+        Returns:
+            The BaseIterator instance for method chaining.
+        """
         if self.invoke._uses_protobuf is True:
             formatted_chunk = copy.deepcopy(chunk)
             if isinstance(self.raw_response, list):
@@ -489,6 +652,12 @@ class BaseIterator:
         return self
 
     def set_raw_response(self):
+        """
+        Sets the raw response.
+
+        Returns:
+            The BaseIterator instance for method chaining.
+        """
         if self.raw_response is not None:
             return self
 
@@ -500,7 +669,19 @@ class BaseIterator:
 
 
 class BaseLlmAdaptor:
+    """Base class for LLM adaptors."""
+
     def _exclude_injected_messages(self, messages, payload):
+        """
+        Excludes injected messages from a list of messages.
+
+        Args:
+            messages (list): The list of messages.
+            payload (dict): The payload.
+
+        Returns:
+            The list of messages with injected messages excluded.
+        """
         injected_count = (
             payload.get("conversation", {})
             .get("query", {})
@@ -509,14 +690,40 @@ class BaseLlmAdaptor:
         return messages[injected_count:]
 
     def get_formatted_query(self, payload):
+        """
+        Gets the formatted query.
+
+        Args:
+            payload (dict): The payload.
+
+        Raises:
+            NotImplementedError: This method must be implemented by subclasses.
+        """
         raise NotImplementedError
 
     def get_formatted_response(self, payload):
+        """
+        Gets the formatted response.
+
+        Args:
+            payload (dict): The payload.
+
+        Raises:
+            NotImplementedError: This method must be implemented by subclasses.
+        """
         raise NotImplementedError
 
 
 class BaseProvider:
+    """Base class for LLM providers."""
+
     def __init__(self, entity):
+        """
+        Initializes the BaseProvider.
+
+        Args:
+            entity: The entity.
+        """
         self.client = None
         self.entity = entity
         self.config = entity.config
